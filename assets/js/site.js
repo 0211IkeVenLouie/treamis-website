@@ -33,27 +33,72 @@
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+  const priceHtml = (p) => {
+    if (p.price == null) return p.comingSoon ? '' : 'Message us for price';
+    return p.comparePrice ? `<s>${peso(p.comparePrice)}</s>${peso(p.price)}` : peso(p.price);
+  };
+
+  const byId = {};
   function card(p) {
     const media = p.image
-      ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`
+      ? `<img class="card__img" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` +
+        (p.hoverImage ? `<img class="card__img card__img--hover" src="${esc(p.hoverImage)}" alt="" loading="lazy">` : '')
       : '<div class="card__placeholder" aria-hidden="true"></div>';
     const soon = p.comingSoon ? '<span class="card__soon">COMING SOON</span>' : '';
     const badge = p.badge ? `<span class="badge">${esc(p.badge)}</span>` : '';
-    let price = '';
-    if (p.price != null) {
-      price = p.comparePrice ? `<s>${peso(p.comparePrice)}</s>${peso(p.price)}` : peso(p.price);
-    }
-    return `<article class="card">
-      <div class="card__media${p.comingSoon ? ' card__media--soon' : ''}">${media}${soon}${badge}</div>
+    const price = priceHtml(p);
+    const inner = `<div class="card__media${p.comingSoon ? ' card__media--soon' : ''}">${media}${soon}${badge}</div>
       <h3 class="card__title">${esc(p.name)}</h3>
-      ${price ? `<p class="card__price">${price}</p>` : ''}
-    </article>`;
+      ${price ? `<p class="card__price">${price}</p>` : ''}`;
+    if (p.comingSoon || !p.id) return `<article class="card">${inner}</article>`;
+    byId[p.id] = p;
+    return `<article class="card"><button type="button" class="card__open" data-product="${esc(p.id)}" aria-label="View ${esc(p.name)}">${inner}</button></article>`;
   }
 
   document.querySelectorAll('[data-products]').forEach((el) => {
     const list = (window.TREAMIS_PRODUCTS || {})[el.dataset.products] || [];
     el.innerHTML = list.map(card).join('');
   });
+
+  // ---------- product window (gallery + order button) ----------
+  const dialog = document.querySelector('#product-dialog');
+  if (dialog) {
+    const main = dialog.querySelector('.pd__main');
+    const thumbs = dialog.querySelector('.pd__thumbs');
+    const show = (src) => {
+      main.src = src;
+      thumbs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.src === src)));
+    };
+    document.addEventListener('click', (e) => {
+      const opener = e.target.closest('[data-product]');
+      if (!opener) return;
+      const p = byId[opener.dataset.product];
+      if (!p) return;
+      const gallery = p.gallery && p.gallery.length ? p.gallery : [p.image];
+      dialog.querySelector('.pd__name').textContent = p.name;
+      dialog.querySelector('.pd__price').innerHTML = priceHtml(p);
+      dialog.querySelector('.pd__desc').textContent = p.description || '';
+      dialog.querySelector('.pd__details').innerHTML = (p.details || []).map((d) => `<li>${esc(d)}</li>`).join('');
+      main.alt = p.name;
+      thumbs.innerHTML = gallery
+        .map((src, i) => `<button type="button" data-src="${esc(src)}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`)
+        .join('');
+      thumbs.hidden = gallery.length < 2;
+      show(gallery[0]);
+      const email = dialog.dataset.email;
+      dialog.querySelector('.pd__order').href =
+        `mailto:${email}?subject=${encodeURIComponent('Order: ' + p.name)}&body=${encodeURIComponent(
+          `Hi Treamis! I'd like to order the ${p.name}.\n\nSize (ring size / length): \nName: \nDelivery address: \nContact number: `
+        )}`;
+      dialog.showModal();
+    });
+    thumbs.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) show(b.dataset.src);
+    });
+    dialog.querySelector('.pd__close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  }
 
   // ---------- testimonials ----------
   document.querySelectorAll('[data-testimonials]').forEach((root) => {
