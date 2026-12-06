@@ -50,8 +50,8 @@
   };
 
   window.TREAMIS_PRODUCTS = {
-    featured: [haloNecklace],
-    // rings: [wingedRing],   // ready for launch: uncomment and add a rings page list
+    featured: [wingedRing, haloNecklace],
+    rings: [wingedRing],
     necklaces: [haloNecklace],
   };
 })();
