@@ -302,3 +302,13 @@ p { margin: 0 0 1rem; }
 .about-hero { aspect-ratio: 16 / 7; overflow: hidden; }
 .about-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 @media (max-width: 760px) { .about-hero { aspect-ratio: 4 / 3; } }
+
+/* ---------- showcase (real pieces only) + lookbook ---------- */
+.showcase { display: grid; gap: 2rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(240px, 380px)); justify-content: center; }
+.showcase .card__title { font-size: 1rem; }
+.look { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+.look__item { all: unset; cursor: pointer; display: block; aspect-ratio: 1; overflow: hidden; background: #fff; }
+.look__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.look__item:hover img { transform: scale(1.04); }
+.look__item:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 760px) { .look { grid-template-columns: repeat(2, 1fr); } }

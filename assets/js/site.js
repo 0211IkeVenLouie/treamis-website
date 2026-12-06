@@ -60,6 +60,16 @@
     el.innerHTML = list.map(card).join('');
   });
 
+  // ---------- lookbook: every photo of the pieces on a page ----------
+  document.querySelectorAll('[data-lookbook]').forEach((el) => {
+    const list = (window.TREAMIS_PRODUCTS || {})[el.dataset.lookbook] || [];
+    el.innerHTML = list
+      .flatMap((p) => (p.gallery || []).map((src) => ({ p, src })))
+      .map(({ p, src }) => `<button type="button" class="look__item" data-product="${esc(p.id)}" data-start="${esc(src)}" aria-label="View ${esc(p.name)}"><img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy"></button>`)
+      .join('');
+    list.forEach((p) => { if (p.id) byId[p.id] = p; });
+  });
+
   // ---------- product window (gallery + order button) ----------
   const dialog = document.querySelector('#product-dialog');
   if (dialog) {
@@ -84,7 +94,7 @@
         .map((src, i) => `<button type="button" data-src="${esc(src)}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`)
         .join('');
       thumbs.hidden = gallery.length < 2;
-      show(gallery[0]);
+      show(opener.dataset.start && gallery.includes(opener.dataset.start) ? opener.dataset.start : gallery[0]);
       const email = dialog.dataset.email;
       dialog.querySelector('.pd__order').href =
         `mailto:${email}?subject=${encodeURIComponent('Order: ' + p.name)}&body=${encodeURIComponent(

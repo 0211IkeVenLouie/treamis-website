@@ -13,7 +13,8 @@
     badge         optional label on the photo: "Sale", "Sold out", "New"...
     comingSoon    true = blurred tile with "COMING SOON" over it (not clickable)
 
-  Categories: featured (home page row), rings, necklaces, bracelets
+  Categories: featured (home page), rings, necklaces
+  (add a new list here, e.g. bracelets, and a page that shows it)
 */
 (function () {
   const P = 'assets/img/products/';
@@ -48,17 +49,9 @@
     details: ['925 sterling silver', 'Black cabochon stone', 'Hand-finished oxidised feather detail', 'Made in the Philippines'],
   };
 
-  const soon = (name) => ({ name, price: null, image: '', comingSoon: true });
-
   window.TREAMIS_PRODUCTS = {
-    featured: [wingedRing, haloNecklace, soon('Hand-crafted Silver Bracelet'), soon('Hand-crafted Silver Ring')],
-    rings: [wingedRing, soon('Hand-crafted Silver Ring'), soon('Hand-crafted Silver Ring'), soon('Hand-crafted Silver Ring')],
-    necklaces: [haloNecklace, soon('Hand-crafted Silver Necklace'), soon('Hand-crafted Silver Necklace')],
-    bracelets: [
-      soon('Hand-crafted Silver Bracelet'),
-      soon('Hand-crafted Silver Bracelet'),
-      soon('Hand-crafted Silver Bracelet'),
-      soon('Hand-crafted Silver Bracelet'),
-    ],
+    featured: [wingedRing, haloNecklace],
+    rings: [wingedRing],
+    necklaces: [haloNecklace],
   };
 })();
