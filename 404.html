@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Playfair+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=0c140b81">
+<link rel="stylesheet" href="assets/css/style.css?v=42e840e6">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -71,7 +71,15 @@
 <dialog class="pd" id="product-dialog" data-email="treamisphilippines@gmail.com" aria-label="Product details">
   <button type="button" class="pd__close" aria-label="Close">&times;</button>
   <div class="pd__inner">
-    <div class="pd__media"><img class="pd__main" src="" alt=""><div class="pd__thumbs"></div></div>
+    <div class="pd__media">
+      <div class="pd__stage">
+        <img class="pd__main" src="" alt="">
+        <button type="button" class="pd__arrow pd__arrow--prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="pd__arrow pd__arrow--next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="pd__count" aria-live="polite"></span>
+      </div>
+      <div class="pd__thumbs"></div>
+    </div>
     <div class="pd__info">
       <p class="caption" style="margin:0">Treamis</p>
       <h2 class="pd__name" style="margin:0"></h2>
@@ -83,7 +91,7 @@
     </div>
   </div>
 </dialog>
-<script src="assets/js/products.js?v=0c140b81"></script>
-<script src="assets/js/site.js?v=0c140b81"></script>
+<script src="assets/js/products.js?v=42e840e6"></script>
+<script src="assets/js/site.js?v=42e840e6"></script>
 </body>
 </html>

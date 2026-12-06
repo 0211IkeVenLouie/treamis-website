@@ -75,10 +75,36 @@
   if (dialog) {
     const main = dialog.querySelector('.pd__main');
     const thumbs = dialog.querySelector('.pd__thumbs');
+    const count = dialog.querySelector('.pd__count');
+    const arrows = dialog.querySelectorAll('.pd__arrow');
+    let photos = [];
+    let current = 0;
     const show = (src) => {
+      current = Math.max(0, photos.indexOf(src));
       main.src = src;
       thumbs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.src === src)));
+      count.textContent = photos.length > 1 ? `${current + 1} / ${photos.length}` : '';
+      const active = thumbs.querySelector('[aria-current="true"]');
+      if (active) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
+    const step = (dir) => {
+      if (photos.length < 2) return;
+      show(photos[(current + dir + photos.length) % photos.length]);
+    };
+    dialog.querySelector('.pd__arrow--prev').addEventListener('click', () => step(-1));
+    dialog.querySelector('.pd__arrow--next').addEventListener('click', () => step(1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+    let touchX = null;
+    main.parentElement.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    main.parentElement.addEventListener('touchend', (e) => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      touchX = null;
+    });
     document.addEventListener('click', (e) => {
       const opener = e.target.closest('[data-product]');
       if (!opener) return;
@@ -94,6 +120,8 @@
         .map((src, i) => `<button type="button" data-src="${esc(src)}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`)
         .join('');
       thumbs.hidden = gallery.length < 2;
+      photos = gallery;
+      arrows.forEach((a) => (a.hidden = gallery.length < 2));
       show(opener.dataset.start && gallery.includes(opener.dataset.start) ? opener.dataset.start : gallery[0]);
       const email = dialog.dataset.email;
       dialog.querySelector('.pd__order').href =
